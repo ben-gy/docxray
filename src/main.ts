@@ -300,12 +300,29 @@ function header(): HTMLElement {
   return head;
 }
 
+/**
+ * The footer is built ONCE and reused across renders.
+ *
+ * This is not a micro-optimisation. The hosted feedback widget self-mounts on
+ * `DOMContentLoaded` by appending a link into `.site-footer .footer-inner`, and
+ * `render()` replaces the whole app subtree — so rebuilding the footer each time
+ * silently destroys that link the moment the user does anything. Caught in
+ * production: the footer read "… more tools & sites · Feedback" on first paint
+ * and lost the Feedback link as soon as a document was loaded.
+ *
+ * `replaceChildren` re-inserts the same node rather than copying it, so keeping
+ * one instance keeps whatever the widget added to it.
+ */
+let footerNode: HTMLElement | null = null;
+
 function footer(): HTMLElement {
+  if (footerNode) return footerNode;
   const foot = el('footer', 'site-footer');
   const inner = el('div', 'footer-inner');
   inner.innerHTML =
     'Built by <a href="https://benrichardson.dev/" target="_blank" rel="noopener">benrichardson.dev</a> · <a href="https://lab.benrichardson.dev" target="_blank" rel="noopener">more tools &amp; sites</a>';
   foot.append(inner);
+  footerNode = foot;
   return foot;
 }
 
