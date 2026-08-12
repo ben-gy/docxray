@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#2b50c8" />
+    <!--
+      connect-src names NO third party beyond the two service origins. docxray
+      loads no model, fetches no CDN asset and resolves no remote data: the only
+      request it makes after the page has loaded is for its own sample file. If
+      you open a network inspector while it reads a document, it is empty.
+
+      The analytics beacon and the feedback widget are named in BOTH script-src
+      and connect-src, because naming only one makes them fail silently.
+
+      `frame-ancestors` is deliberately ABSENT: CSP3 makes it inert in a <meta>
+      policy and GitHub Pages cannot set response headers, so shipping it would
+      be a claim with nothing behind it.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://feedback.benrichardson.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://cloudflareinsights.com https://feedback.benrichardson.dev; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none';"
+    />
+    <meta
+      name="description"
+      content="See what is still hiding inside a Word file before you email it: every tracked change with its author, every comment including the resolved ones, hidden text, and the part of each photograph you cropped away but did not remove. Runs entirely in your browser — the file is never uploaded."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta property="og:title" content="docxray" />
+    <meta
+      property="og:description"
+      content="See what is still hiding inside a Word file before you email it — tracked changes, comments, hidden text and cropped-away photographs. Nothing is uploaded."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://docxray.benrichardson.dev/" />
+    <meta property="og:image" content="https://docxray.benrichardson.dev/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="docxray" />
+    <meta
+      name="twitter:description"
+      content="See what is still hiding inside a Word file before you email it — tracked changes, comments, hidden text and cropped-away photographs. Nothing is uploaded."
+    />
+    <meta name="twitter:image" content="https://docxray.benrichardson.dev/og.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="docxray" />
+    <title>docxray — see what is still hiding in a Word file</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "docxray",
+        "description": "See what is still hiding inside a Word file before you email it — tracked changes, comments, hidden text and cropped-away photographs. Runs entirely in your browser.",
+        "url": "https://docxray.benrichardson.dev/",
+        "image": "https://docxray.benrichardson.dev/og.png",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web browser",
+        "browserRequirements": "Requires JavaScript",
+        "author": { "@type": "Person", "name": "Ben Richardson", "url": "https://benrichardson.dev" },
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
+    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ba2bab2193ba42c1bea3d6714fcd0e28"}'></script>
+    <script defer src="https://feedback.benrichardson.dev/w.js"></script>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <template id="tpl-how">
+      <h3>The problem this solves</h3>
+      <p>
+        A Word file remembers more than it shows you. The clause your colleague deleted is still in
+        there with their name on it. So is the comment somebody marked resolved, the paragraph
+        formatted as hidden, the matter number your document system stamped into a custom property,
+        and — the one almost nobody knows about — the whole of every photograph you cropped, because
+        cropping in Word hides pixels rather than removing them.
+      </p>
+      <p>
+        Word can show you most of this if you know where to look, and on a Mac some of it takes four
+        separate places: the Reviewing Pane for changes and comments, the Crop tool one picture at a
+        time, Preferences for the hidden-text display setting, and Backstage for the metadata. Word's
+        one-click <em>Document Inspector</em>, which does it in a single pass, exists on Windows only —
+        Microsoft's own documentation says Word for Mac "doesn't have a document inspector" and that
+        inspecting a document "isn't currently possible in Word for the web". And even the Windows one
+        removes without ever showing you what it is about to remove.
+      </p>
+      <p>
+        docxray is the single pass, on any platform, showing rather than removing. It is not a
+        capability Word lacks — it is the audit Word makes you assemble by hand, every time, on a file
+        you are about to send.
+      </p>
+      <ol class="step-list">
+        <li>
+          <strong>Drop the .docx.</strong>
+          It is opened here, in this tab. A <code>.docx</code> is a ZIP of XML parts, so no rendering
+          engine and no upload is involved — the file is read as data.
+        </li>
+        <li>
+          <strong>Every part is read, not just the visible one.</strong>
+          Headers, footers, footnotes, endnotes, text boxes and the comment file itself, as well as
+          the body. A tracked change inside a footer is exactly as disclosing as one in a paragraph
+          and is exactly as easy to miss.
+        </li>
+        <li>
+          <strong>Each photograph is decoded and re-drawn whole.</strong>
+          docxray reads the crop rectangle Word stored beside the picture, decodes the file behind it
+          at its real pixel size, and draws the entire thing with the visible rectangle outlined. The
+          area outside that outline is what you would have sent.
+        </li>
+        <li>
+          <strong>You get a report, and the instructions to fix it.</strong>
+          docxray never modifies your document — it opens it read-only and writes nothing back. Each
+          finding carries the menu path in Word that removes it.
+        </li>
+      </ol>
+      <h3>Why it does not hand you a cleaned file</h3>
+      <p>
+        It could rebuild the package with the findings stripped out, and that is precisely why it does
+        not. Rewriting an OPC package means taking ownership of
+        <code>[Content_Types].xml</code>, every <code>_rels</code> part and every relationship in the
+        document. Get one wrong and Word greets your recipient with a repair dialog on a contract —
+        which is a worse outcome than the disclosure. Revealing is a read; removing is a rewrite, and
+        the tool that does the rewrite should be the one that wrote the file.
+      </p>
+      <h3>What it will not tell you</h3>
+      <p>
+        docxray reports what the bytes of the file record and stops there. It does not judge whether a
+        document is safe to send, does not infer who wrote what from save identifiers, and does not
+        guess at anything it cannot read. Where a producer simply does not write a particular kind of
+        record, it says the record is absent rather than that the document is clean of it.
+      </p>
+    </template>
+
+    <template id="tpl-privacy">
+      <h3>Protected</h3>
+      <div class="tm-good">
+        <ul>
+          <li>
+            <strong>Your document never leaves this device.</strong> It is unzipped, parsed and
+            rendered in this tab. There is no upload endpoint in the code, and the tool makes no
+            network request at all while it reads a file — which you can confirm in your browser's
+            network inspector while it runs.
+          </li>
+          <li>
+            <strong>Nothing is written to disk.</strong> No IndexedDB, no Origin Private File System,
+            no cookies. A single preference key goes in <code>localStorage</code>; document content
+            never does. A build gate checks the shipped JavaScript for the storage APIs it must not
+            contain.
+          </li>
+          <li>
+            <strong>Nothing is modified.</strong> The file you drop is opened read-only. docxray has
+            no code path that writes a <code>.docx</code>, so it cannot corrupt the document it is
+            inspecting.
+          </li>
+          <li>
+            <strong>The report is built here.</strong> Every file you download is assembled in the tab
+            and handed straight to your browser.
+          </li>
+        </ul>
+      </div>
+      <h3>Not protected</h3>
+      <div class="tm-bad">
+        <ul>
+          <li>
+            <strong>Your own exports.</strong> The report contains the revealed content by design —
+            that is what makes it useful as a pre-send checklist or an incident record. It is exactly
+            as sensitive as the document it came from. Where it goes afterwards is up to you.
+          </li>
+          <li>
+            <strong>Anything you paste into the feedback form.</strong> That form sends what you type,
+            and only when you press Send.
+          </li>
+          <li>
+            <strong>The document itself, once you send it.</strong> docxray tells you what is in the
+            file; it cannot take anything out of it. Removing a finding is a step you take in Word.
+          </li>
+        </ul>
+      </div>
+      <h3>Trust surface</h3>
+      <div class="tm-trust">
+        <ul>
+          <li>The static site bundle, served by GitHub Pages, and the TLS chain to it.</li>
+          <li>
+            A Cloudflare Web Analytics beacon records anonymous page views — no cookies, no
+            fingerprinting, no cross-site tracking; your files and data are never sent to it.
+          </li>
+          <li>
+            Feedback you choose to send is sent to <code>feedback.benrichardson.dev</code>. Nothing is
+            sent unless you open the feedback form and press Send; your files and data never are.
+          </li>
+          <li>
+            Nothing else. There is no model to download, no font from a CDN and no remote data file,
+            so after the first visit docxray works with the network switched off entirely.
+          </li>
+        </ul>
+      </div>
+      <h3>What this tool refuses to tell you</h3>
+      <div class="tm-bad">
+        <ul>
+          <li>
+            <strong>Whether a document is safe to send.</strong> That depends on who is receiving it
+            and what was agreed, and docxray knows neither. It reports what is in the file.
+          </li>
+          <li>
+            <strong>The order in which the document was edited.</strong> Word stores a set of
+            revision-save identifiers, and how many distinct editing sessions a file records is a
+            fact. Which came first is not: the identifiers are not allocated in save order, so any
+            timeline built from them would be invented. docxray reports the count and never a
+            chronology.
+          </li>
+          <li>
+            <strong>Who wrote a passage.</strong> An author name on a tracked change is a name the
+            file records, which is not the same as a fact about a person. It is quoted as recorded and
+            never treated as evidence of authorship.
+          </li>
+          <li>
+            <strong>That a file with no findings is clean.</strong> Some producers do not write some
+            of these records at all — a document exported from another application may simply not
+            have them, rather than have been cleaned of them. Where docxray can tell the difference it
+            says so explicitly.
+          </li>
+        </ul>
+      </div>
+    </template>
+
+    <template id="tpl-about">
+      <p>
+        <strong>docxray</strong> opens a Word document and shows you what is still inside it — the
+        tracked changes, the comments, the hidden text and the cropped-away parts of photographs —
+        before you send it to somebody outside your organisation.
+      </p>
+      <p>
+        It is built and maintained by
+        <a href="https://benrichardson.dev/" target="_blank" rel="noopener">Ben Richardson</a>. The
+        rest of the catalogue of tools and sites lives at
+        <a href="https://lab.benrichardson.dev" target="_blank" rel="noopener">lab.benrichardson.dev</a>.
+      </p>
+      <p>
+        Source:
+        <a href="https://github.com/ben-gy/docxray" target="_blank" rel="noopener">github.com/ben-gy/docxray</a>.
+      </p>
+      <h3>Credits</h3>
+      <ul>
+        <li>ZIP reading: <code>fflate</code>, MIT.</li>
+        <li>
+          Everything else — the XML reader, the WordprocessingML walkers, the crop arithmetic and the
+          report writer — is first-party code in that repository.
+        </li>
+      </ul>
+      <p>
+        The sample contract is fictional and was written for this tool. The company, the people, the
+        photographs and every clause in it are invented.
+      </p>
+    </template>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

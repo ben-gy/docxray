@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="docxray">
+  <!--
+    A full-bleed rounded tile: the icon generator rasterises this into the
+    opaque Home-Screen PNGs, so the background rect is what stops iOS rendering
+    the transparency as black.
+
+    The glyph is a document with one band of it lit up — the part you were about
+    to send without knowing it was there.
+  -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a63e0" />
+      <stop offset="1" stop-color="#2440a8" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#tile)" />
+  <path
+    d="M20 13h16.5L45 21.5V51a2 2 0 0 1-2 2H20a2 2 0 0 1-2-2V15a2 2 0 0 1 2-2Z"
+    fill="#ffffff"
+  />
+  <path d="M36 13v8.5h9" fill="none" stroke="#c8d2f2" stroke-width="2" stroke-linejoin="round" />
+  <g stroke="#8f9bbd" stroke-width="2.6" stroke-linecap="round">
+    <line x1="24" y1="27" x2="39" y2="27" />
+    <line x1="24" y1="45" x2="34" y2="45" />
+  </g>
+  <rect x="21" y="32" width="21" height="8" rx="1.6" fill="#f5a524" />
+  <g stroke="#7a4d05" stroke-width="2.2" stroke-linecap="round">
+    <line x1="24.5" y1="36" x2="32" y2="36" />
+    <line x1="35" y1="36" x2="38.5" y2="36" />
+  </g>
+</svg>
